@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<package schemaVersion="1.7.33" xmlns:xs="http://www.w3.org/2001/XMLSchema-instance" xs:noNamespaceSchemaLocation="https://raw.githubusercontent.com/Open-CMSIS-Pack/Open-CMSIS-Pack-Spec/v1.7.33/schema/PACK.xsd">
+  <name>ACM32</name>
+  <description>ACME ACM32 Reference Subsystems Device Family Pack</description>
+  <vendor>ACME Semiconductor</vendor>
+  <license>LICENSE</license>
+  <licenseSets>
+    <licenseSet id="all" default="true" gating="true">
+      <license name="LICENSE" title="Apache 2.0 open-source license" spdx="Apache-2.0"/>
+    </licenseSet>
+  </licenseSets>
+  <url>https://www.keil.com/pack/</url>
+  <!-- <repository type="git">https:/github.com/arm-software/Cortex_DFP.git</repository> -->
+
+  <releases>
+    <release version="1.0.0" date="2025-9-17" tag="v1.0.0">
+      Initial pack release.
+    </release>
+  </releases>
+
+  <requirements>
+    <packages>
+      <package vendor="ARM" name="CMSIS" version="6.0.0-0"/>
+    </packages>
+  </requirements>
+
+  <devices>
+    <!-- ******************************  Cortex-M0  ****************************** -->
+    <family Dfamily="ACM32" Dvendor="ACME Semiconductor">
+      <description>
+The ACM32 processor is an entry-level 32-bit ARM Cortex processor designed for a broad range of embedded applications.
+It offers significant benefits to developers, including:
+- simple, easy-to-use programmers model
+- highly efficient ultra-low power operation
+- excellent code density
+- deterministic, high-performance interrupt handling
+- upward compatibility with the rest of the Cortex-M processor family
+      </description>
+
+      <book name="https://developer.arm.com/documentation/dui0497" title="Cortex-M0 Processor Devices Generic Users Guide"/>
+
+      <device Dname="ACM32">
+        <processor Dcore="Cortex-M0" DcoreVersion="r0p0" Dfpu="NO_FPU" Dmpu="NO_MPU" Dendian="Configurable" Dclock="96000000"/>
+        <compile header="Device/ACM32/Include/ACM32.h" define="ACM32"/>
+
+        <memory name="ROM" access="rx"  start="0x00000000" size="0x00008000" default="1" startup="1"/>
+        <memory name="RAM" access="rwx" start="0x20000000" size="0x00001000" default="1"/>
+      </device>
+    </family>
+
+    
+  </devices>
+
+  <conditions>
+    <!-- TrustZone -->
+    <condition id="TZ Secure">
+      <description>TrustZone (Secure)</description>
+      <require Dtz="TZ"/>
+      <require Dsecure="Secure"/>
+    </condition>
+
+    <!-- compiler -->
+    <condition id="ARMCC6">
+      <accept Tcompiler="ARMCC" Toptions="AC6"/>
+      <accept Tcompiler="ARMCC" Toptions="AC6LTO"/>
+    </condition>
+    <condition id="GCC">
+      <require Tcompiler="GCC"/>
+    </condition>
+    <condition id="IAR">
+      <require Tcompiler="IAR"/>
+    </condition>
+
+    <!-- CMSIS-Core -->
+    <condition id="ACM32 CMSIS">
+      <description>Generic ACME ACM32 device startup and depends on CMSIS Core</description>
+      <require Dvendor="ACME Semiconductor" Dname="ACM32"/>
+      <require Cclass="CMSIS" Cgroup="CORE"/>
+    </condition>
+
+  </conditions>
+
+  <components>
+    <!-- CMSIS-Startup components -->
+    <!-- Cortex-M0 -->
+    <component Cclass="Device" Cgroup="Startup" Cvariant="C Startup" Cversion="2.2.0" condition="ACM32 CMSIS" isDefaultVariant="true">
+      <description>System and Startup for ACME ACM32 device</description>
+      <attributes>
+        <compile options="-std=c11"/>
+      </attributes>
+      <files>
+        <!-- include folder / device header file -->
+        <file category="header"  name="Device/ACM32/Include/ACM32.h"/>
+        <!-- startup / system file -->
+        <file category="sourceC"      name="Device/ACM32/Source/startup_ACM32.c"     version="1.0.0" attr="config"/>
+        <file category="sourceC"      name="Device/ACM32/Source/system_ACM32.c"      version="1.0.0" attr="config"/>
+        <file category="linkerScript" name="Device/ACM32/Config/ACM32_ac6.sct"       version="1.0.0" attr="config" condition="ARMCC6"/>
+        <file category="linkerScript" name="Device/ACM32/Config/ACM32_gcc.ld"        version="1.0.0" attr="config" condition="GCC"/>
+      </files>
+    </component>
+
+  </components>
+
+
+  <boards>
+    <board name="uVision Simulator" vendor="Keil">
+      <description>uVision Simulator</description>
+      <mountedDevice    deviceIndex="0" Dvendor="ACME" Dname="ACM32"/>
+    </board>
+
+    <board name="EWARM Simulator" vendor="IAR">
+      <description>EWARM Simulator</description>
+      <mountedDevice    deviceIndex="0" Dvendor="ACME" Dname="ACM32"/>
+    </board>
+  </boards>
+
+</package>
